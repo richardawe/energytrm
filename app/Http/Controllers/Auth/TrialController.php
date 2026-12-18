@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\SecurityGroup;
 use App\Models\User;
+use App\Support\FormSendGuard;
+use App\Support\TurnstileVerifier;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -20,9 +22,16 @@ class TrialController extends Controller
 {
     public const COOKIE = 'etrm_trial_used';
     public const MAX_PER_IP_PER_DAY = 3;
+    public const FORM = 'trial';
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, TurnstileVerifier $turnstile, FormSendGuard $guard): RedirectResponse
     {
+        // Trial sign-up takes no email address, so only the bot check and the site-wide hourly cap apply.
+        if (! $turnstile->passes($request) || ! $guard->reserve(self::FORM, null)) {
+            return redirect()->route('register')
+                ->with('status', 'We could not start a trial just now — please register instead.');
+        }
+
         if ($request->cookie(self::COOKIE)) {
             return redirect()->route('register')
                 ->with('status', 'You have already used your free trial — register to keep going.');
@@ -55,6 +64,7 @@ class TrialController extends Controller
 
             return $user;
         });
+        $guard->recordSend(self::FORM);
 
         Auth::login($user);
         $request->session()->regenerate();

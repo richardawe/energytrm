@@ -7,7 +7,13 @@ use Tests\TestCase;
 
 class RegistrationTest extends TestCase
 {
-    use RefreshDatabase;
+    use FakesMailDns, RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->fakeMailDns();
+    }
 
     public function test_registration_screen_can_be_rendered(): void
     {

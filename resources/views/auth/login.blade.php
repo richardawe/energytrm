@@ -47,6 +47,7 @@
         <div class="text-muted small mb-2">New here? Explore the full portal before signing up.</div>
         <form method="POST" action="{{ route('trial.start') }}">
             @csrf
+            @include('auth.partials.turnstile')
             <button type="submit" class="btn btn-outline-secondary w-100">
                 Try it free for 1 hour
             </button>

@@ -44,4 +44,17 @@ return [
         'key' => env('FRED_API_KEY', ''),
     ],
 
+    // ── Public form protection ───────────────────────────────────────────────
+    // Cloudflare Turnstile (free). Site key is public; the secret stays server-side.
+    // With no secret set, the bot check is skipped (one warning is logged).
+    'turnstile' => [
+        'site_key' => env('TURNSTILE_SITE_KEY', ''),
+        'secret_key' => env('TURNSTILE_SECRET_KEY', ''),
+    ],
+
+    // Site-wide cap on sends per public form per rolling hour (register, forgot password, trial).
+    'form_guard' => [
+        'hourly_cap' => (int) env('FORM_HOURLY_CAP', 30),
+    ],
+
 ];
